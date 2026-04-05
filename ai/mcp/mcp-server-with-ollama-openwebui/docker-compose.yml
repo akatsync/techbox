@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  ollama:
+    image: ollama/ollama
+    container_name: ollama
+    network_mode: host
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    network_mode: host
+    environment:
+      - OLLAMA_BASE_URL=http://localhost:11434
+    depends_on:
+      - ollama
+    volumes:
+      - openwebui_data:/app/backend/data
+    restart: unless-stopped
+
+  mcp-server:
+    build: ./mcp-server
+    container_name: mcp-server
+    network_mode: host
+    restart: unless-stopped
+
+  mcp-bridge:
+    build: ./mcp-bridge
+    container_name: mcp-bridge
+    network_mode: host
+    environment:
+      - MCP_SERVER_URL=http://localhost:8000
+    depends_on:
+      - mcp-server
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  openwebui_data:
