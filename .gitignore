@@ -1,0 +1,8 @@
+# TLS material is generated locally, never committed
+certs/
+*.pem
+*.key
+
+.env
+__pycache__/
+*.py[cod]
